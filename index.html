@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRC Trials</title>
+<meta name="theme-color" content="#1f4fa3">
+<meta name="apple-mobile-web-app-title" content="CRC Trials">
+<meta name="application-name" content="CRC Trials">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clinical study companion for colorectal surgery trainees; one fact per line, no decoration.
+   IDEA: a pocket handbook with thumb-index tabs: each topic has its own coloured tab down the edge.
+   PICTURE: a drawn large bowel (colon, rectum, anal canal) that fills in blue as you learn each region's trials.
+   COLOUR and TYPE: white paper, ink, colorectal-awareness blue as the dominant field, coral only for must-know. Schibsted Grotesk + Source Sans 3.
+   LAYOUT: one column up to 760px; the bowel scoreboard is the first screen, topics below; trial cards open as full sheets. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0e1420);--wash:light-dark(#eef3fc,#151e2e);--card:light-dark(#ffffff,#141c2a);
+ --ink:light-dark(#14203a,#e7ecf5);--muted:light-dark(#5a6680,#9aa7bd);--line:light-dark(#dfe5f0,#263247);
+ --blue:light-dark(#1f4fa3,#86a8f2);--blue-ink:light-dark(#ffffff,#0b1730);--deep:light-dark(#173a7a,#1b2a48);
+ --must:light-dark(#d9482b,#ff8a6b);--good:light-dark(#1f4fa3,#86a8f2);--nice:light-dark(#6b7690,#9aa7bd);--ok:light-dark(#18794e,#5fd39a);
+ --display:"Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;--body:"Source Sans 3",-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 var(--body);overflow-x:clip;-webkit-text-size-adjust:100%}
+#app{max-width:760px;margin:0 auto;padding:16px max(16px,4vw) 72px;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.08}
+h1{font-size:clamp(34px,7vw,46px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(24px,4.6vw,30px);font-weight:700}
+h3{font-size:15px;font-weight:700}
+p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px}
+a{color:var(--blue)}
+.muted{color:var(--muted)}.small{font-size:14.5px}.num{font-variant-numeric:tabular-nums}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.grow{flex:1}
+.top{display:flex;align-items:center;gap:12px;min-height:44px}
+.back{font-weight:600;color:var(--blue);min-height:44px;padding-right:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.pad{padding:18px}.stack{display:flex;flex-direction:column;gap:12px}
+/* hero scoreboard */
+.hero{background:var(--deep);color:#fff;border-radius:18px;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:center}
+.hero .k{font-family:var(--display);font-weight:800;font-size:clamp(48px,11vw,72px);line-height:1}
+.hero .k span{font-size:.36em;opacity:.7;font-weight:700}
+.hero .lab{opacity:.8;font-size:15px}
+.bowel{width:100%;height:auto;display:block}
+.bowel .base{stroke:rgba(255,255,255,.16)}
+.bowel .fill{stroke:#8fb4ff;transition:stroke-dasharray .5s ease}
+.bowel text{fill:#fff;font:600 16px var(--body);opacity:.9}
+.tiers{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:14.5px;margin-top:12px}
+.bar{height:8px;border-radius:4px;background:rgba(127,140,170,.25);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:4px;transition:width .4s}
+.b1{background:var(--must)}.b2{background:#8fb4ff}.b3{background:#c6cfe0}.bo{background:var(--blue)}
+.t1{color:var(--must)}.t2{color:var(--good)}.t3{color:var(--nice)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.hero .pic{order:-1;max-width:250px;margin:0 auto;width:100%}}
+/* buttons */
+.btn{background:var(--blue);color:var(--blue-ink);border-radius:12px;min-height:48px;padding:12px 16px;font-weight:700;text-align:center}
+.btn.ghost{background:transparent;color:var(--blue);box-shadow:inset 0 0 0 1.5px var(--blue)}
+.hero .btn{background:#fff;color:#173a7a}.hero .btn.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}.btns>*{flex:1 1 180px}
+#q{width:100%;font:inherit;font-size:17px;color:var(--ink);background:var(--wash);border:1px solid var(--line);border-radius:12px;padding:13px 14px;min-height:48px}
+/* topic list with thumb tabs */
+.topics{display:flex;flex-direction:column}
+.topic{display:flex;align-items:stretch;gap:14px;padding:14px 16px 14px 0;border-top:1px solid var(--line);width:100%;min-height:64px}
+.topic:first-child{border-top:0}
+.tab{width:10px;border-radius:0 6px 6px 0;flex:none}
+.topic .name{font-weight:700;font-size:17px}
+.chev{color:var(--muted);font-size:22px;align-self:center}
+.grp{font-size:13px;font-weight:700;color:var(--muted);margin:6px 2px -8px}
+/* trial rows */
+.trial{display:flex;gap:12px;padding:14px 14px 14px 0;border-top:1px solid var(--line);align-items:flex-start}
+.trial:first-child{border-top:0}
+.trial .open{flex:1;display:flex;flex-direction:column;gap:3px}
+.trial .name{font-weight:700}
+.stripe{width:5px;align-self:stretch;border-radius:0 3px 3px 0;flex:none}
+.tick{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;color:transparent}
+.tick.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.tag{font-size:13px;font-weight:600;border:1px solid currentColor;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:8px 14px;font-size:15px;font-weight:600}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* detail */
+.sec{display:flex;flex-direction:column;gap:4px}
+.sec h3{color:var(--muted);font-size:14px}
+.bottom{background:var(--wash);border-radius:10px;padding:12px 14px;font-weight:600}
+.note{background:var(--wash);border-radius:12px;padding:14px}
+/* quiz */
+.opt{display:block;width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:13px 15px;min-height:48px}
+.opt.right{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.opt.wrong{border-color:var(--must);box-shadow:inset 0 0 0 1px var(--must)}
+.foot{font-size:14px;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.bowel .fill,.bar>i{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="trials.js"></script>
+<script src="numbers.js"></script>
+<script src="reviews.js"></script>
+<script>
+{
+const CATS=[
+ ["Colon","ca","Colon cancer: adjuvant therapy","#1f4fa3"],["Colon","cn","Colon cancer: neoadjuvant therapy","#3f74d6"],["Colon","cs","Colon cancer: surgery and obstruction","#7aa0e8"],
+ ["Rectum","rn","Rectal cancer: neoadjuvant therapy","#0f7c8c"],["Rectum","ro","Rectal cancer: organ preservation and watch-and-wait","#2aa3a8"],["Rectum","rs","Rectal cancer: surgical approach and TME","#6cc3c0"],
+ ["Across the large bowel","im","dMMR / MSI-H disease and immunotherapy","#d9482b"],["Across the large bowel","mt","Metastatic CRC: systemic therapy","#b5651d"],["Across the large bowel","pm","Peritoneal metastases and HIPEC","#8a4fbf"],
+ ["Across the large bowel","pc","Perioperative care, anastomosis and stoma","#5b7b2e"],["Across the large bowel","sv","Screening, surveillance and survivorship","#6b7690"],["Anus","an","Anal cancer","#a33a6b"]];
+const REG={colon:["ca","cn","cs"],rectum:["rn","ro","rs"],anus:["an"]};
+const TIER={1:"Must know",2:"Good to know",3:"Nice to know"};
+const idOf=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const T=(window.TRIALS||[]).map(t=>(t.id=idOf(t.n),t));
+const byId={};T.forEach(t=>byId[t.id]=t);
+const catOf=c=>CATS.find(x=>x[1]===c);
+const KEY="crc-trials-v1";
+let S={known:{},star:{},best:null,bestX:null};
+try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o)S=Object.assign(S,o);}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const app=document.getElementById("app");
+const ui={tier:0,search:"",detail:null,practice:null,quiz:null,xq:null};
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct=(a,b)=>b?Math.round(100*a/b):0;
+const count=l=>l.filter(t=>S.known[t.id]).length;
+const route=()=>(location.hash||"").replace(/^#/,"");
+const go=h=>{if(route()===h)render();else location.hash=h;window.scrollTo(0,0);};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const lc=s=>/^[A-Z][a-z]/.test(s)?s[0].toLowerCase()+s.slice(1):s;
+const CN={US:"United States",GB:"United Kingdom",NL:"the Netherlands",FR:"France",DE:"Germany",SE:"Sweden",DK:"Denmark",NO:"Norway",FI:"Finland",JP:"Japan",CN:"China",KR:"South Korea",AU:"Australia",CA:"Canada",ES:"Spain",IT:"Italy",PL:"Poland",BE:"Belgium"};
+const sub=t=>{const x=t.x;return x?esc(x[0])+": "+esc(lc(x[1]))+(x[2]?" vs "+esc(lc(x[2])):""):"";};
+const pm=t=>"https://pubmed.ncbi.nlm.nih.gov/?term="+encodeURIComponent(t.p||t.n+" randomized");
+
+function bowel(){
+  const p=r=>{const l=T.filter(t=>REG[r].includes(t.c));return pct(count(l),l.length);};
+  const c=p("colon"),r=p("rectum"),a=p("anus");
+  const colon="M70 222 L70 66 Q70 40 96 40 L224 40 Q250 40 250 66 L250 176 Q250 206 222 208 Q186 210 168 196 Q150 184 146 206 Q144 222 160 228";
+  const rect="M160 228 Q172 236 170 262";const anus="M170 262 L170 290";
+  const seg=(d,v,w)=>`<path class="base" d="${d}" pathLength="100" stroke-width="${w}" fill="none" stroke-linecap="${v?"round":"butt"}"/>`+(v?`<path class="fill" d="${d}" pathLength="100" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-dasharray="${v} 100"/>`:"");
+  return `<svg class="bowel" viewBox="0 0 320 300" role="img" aria-label="Trials known by region: colon ${c}%, rectum ${r}%, anal canal ${a}%">
+   <path d="M70 222 Q70 250 92 250 Q104 250 104 236" stroke="rgba(255,255,255,.16)" stroke-width="26" fill="none" stroke-linecap="round"/>
+   ${seg(colon,c,26)}${seg(rect,r,24)}${seg(anus,a,14)}
+   <text x="98" y="108">Colon</text><text x="98" y="134" class="num" style="font-size:26px;font-weight:700">${c}%</text>
+   <text x="190" y="252">Rectum ${r}%</text><text x="184" y="292">Anal canal ${a}%</text></svg>`;
+}
+function trialRow(t){
+  const cat=catOf(t.c);
+  return `<div class="trial"><span class="stripe" style="background:${cat[3]}"></span><button class="open" data-open="${t.id}">
+   <span class="row" style="gap:8px"><span class="name">${esc(t.n)}</span><span class="tag t${t.t}">${TIER[t.t]}</span><span class="muted small num">${t.o?"ongoing":t.y}</span>${S.star[t.id]?'<span class="t1" aria-label="starred">★</span>':""}</span>
+   ${sub(t)?`<span class="small">${sub(t)}</span>`:""}<span class="small muted">${esc(t.b)}</span></button>
+   <button class="tick${S.known[t.id]?" on":""}" data-know="${t.id}" aria-label="I know ${esc(t.n)}" aria-pressed="${!!S.known[t.id]}">✓</button></div>`;
+}
+function tierBlock(list){
+  let h="";
+  [1,2,3].forEach(k=>{if(ui.tier&&ui.tier!==k)return;
+    const l=list.filter(t=>t.t===k).sort((a,b)=>(a.o?1:0)-(b.o?1:0)||b.y-a.y);if(!l.length)return;
+    h+=`<div class="stack" style="gap:6px"><h3 class="t${k}">${TIER[k]} <span class="num muted">· ${count(l)}/${l.length} known</span></h3><div class="card">${l.map(trialRow).join("")}</div></div>`;});
+  return h||'<p class="muted">No trials here yet.</p>';
+}
+function chips(){return '<div class="chips">'+[[0,"All"],[1,"Must know"],[2,"Good to know"],[3,"Nice to know"]].map(c=>`<button class="chip${ui.tier===c[0]?" on":""}" data-tier="${c[0]}">${c[1]}</button>`).join("")+'</div>';}
+function home(){
+  const k=count(T);
+  let h=`<div class="top"><h1 class="grow">CRC Trials</h1><button class="back" data-go="about">About</button></div>
+  <p class="muted">The randomised trials in colon, rectal and anal cancer that a colorectal surgery trainee should know. Learn the bottom line here, then read the paper.</p>
+  <div class="hero"><div><div class="k num">${k}<span>/${T.length}</span></div><div class="lab">trials you know</div>
+   <div class="tiers">${[1,2,3].map(t=>{const l=T.filter(x=>x.t===t),c=count(l);return `<span><span class="dot b${t}"></span>${TIER[t]}</span><div class="bar"><i class="b${t}" style="width:${pct(c,l.length)}%"></i></div><span class="num">${c}/${l.length}</span>`;}).join("")}</div>
+   ${S.best?`<p class="lab" style="margin-top:10px">Best assessment: <b class="num">${S.best.s}/${S.best.n}</b>${S.bestX?` · Best numbers quiz: <b class="num">${S.bestX.s}/${S.bestX.n}</b>`:""}</p>`:S.bestX?`<p class="lab" style="margin-top:10px">Best numbers quiz: <b class="num">${S.bestX.s}/${S.bestX.n}</b></p>`:""}
+   <div class="btns" style="margin-top:14px"><button class="btn" data-go="quiz">20-question assessment</button><button class="btn ghost" data-go="numbers">Numbers quiz</button></div>
+   <div class="btns" style="margin-top:10px"><button class="btn ghost" data-go="reading">Reviews and guidelines</button><button class="btn ghost" data-go="starred">Starred trials</button></div></div>
+   <div class="pic">${bowel()}</div></div>
+  <input id="q" type="search" placeholder="Search a trial, drug or topic" value="${esc(ui.search)}" autocomplete="off" aria-label="Search trials">
+  <div id="results">${homeList()}</div>
+  <p class="foot">For education only; not medical advice. For patient care, use current guidelines and the original publications. <button class="back" style="min-height:0;padding:0;font-size:inherit" data-go="about">Disclaimer and sources</button></p>`;
+  return h;
+}
+function homeList(){
+  const s=ui.search.trim().toLowerCase();
+  if(s){const l=T.filter(t=>(t.n+" "+t.q+" "+t.b+" "+t.ref+" "+t.d+" "+(t.x||[]).join(" ")).toLowerCase().includes(s));
+    return `<div class="stack"><p class="small muted num">${l.length} trial${l.length===1?"":"s"}</p>${l.length?`<div class="card">${l.map(trialRow).join("")}</div>`:'<p class="muted">Nothing matches. Try a drug (FOLFOX), an approach (robotic) or an acronym (TNT).</p>'}</div>`;}
+  let h="",g="";
+  CATS.forEach(c=>{const l=T.filter(t=>t.c===c[1]),m=l.filter(t=>t.t===1).length;
+    if(c[0]!==g){if(g)h+='</div>';h+=`<p class="grp">${c[0]}</p><div class="card topics">`;g=c[0];}
+    h+=`<button class="topic" data-go="${c[1]}"><span class="tab" style="background:${c[3]}"></span><span class="grow"><span class="name">${esc(c[2])}</span><br><span class="small muted num">${l.length} trials · ${m} must know · ${count(l)} known</span>
+      <div class="bar" style="margin-top:7px"><i class="bo" style="width:${pct(count(l),l.length)}%"></i></div></span><span class="chev">›</span></button>`;});
+  return h+'</div>';
+}
+function category(id,name,list,color){
+  const left=list.filter(t=>!S.known[t.id]&&!t.o).length;
+  return `<div class="top"><button class="back" data-go="">‹ All topics</button></div>
+   <div class="row" style="gap:12px;align-items:stretch"><span class="tab" style="background:${color||"var(--blue)"};width:8px;border-radius:4px"></span><div class="grow"><h2>${esc(name)}</h2><p class="small muted num">${count(list)} of ${list.length} known</p></div></div>
+   ${list.some(t=>!t.o)?`<div class="btns"><button class="btn" data-practice="${id}">${left?"Test myself ("+left+" to go)":"Test myself again"}</button></div>`:""}
+   ${chips()}${tierBlock(list)}`;
+}
+function sec(title,text){return text?`<div class="sec"><h3>${title}</h3><p>${esc(text)}</p></div>`:"";}
+function detail(t,hide){
+  const cat=catOf(t.c);
+  let h=`<div class="row" style="gap:8px"><span class="tag t${t.t}">${TIER[t.t]}</span>${t.o?'<span class="tag muted">Ongoing</span>':""}${t.nc?'<span class="tag" style="color:var(--must)">Non-comparative</span>':""}${t.v?'<span class="tag" style="color:var(--ok)">Numbers re-checked</span>':""}${t.f?`<span class="small muted">Led from ${CN[t.f]||t.f}</span>`:""}</div>
+   <h2>${esc(t.n)}</h2>${sub(t)?`<p style="font-weight:600">${sub(t)}</p>`:""}<p class="small muted">${esc(cat[2])} · ${esc(t.ref)}</p>`;
+  if(hide)return h+'<p>What did this trial show, and what does it mean for practice?</p><button class="btn" data-reveal="1">Show the answer</button>';
+  return h+sec("Question",t.q)+sec("Design",t.d)+sec("Result",t.r)+`<div class="sec"><h3>Bottom line</h3><p class="bottom">${esc(t.b)}</p></div>`+sec("Keep in mind",t.k)+
+   `<p><a href="${pm(t)}" target="_blank" rel="noopener">Find it on PubMed</a></p>`;
+}
+function sheet(){
+  const t=byId[ui.detail];
+  return `<div class="top"><button class="back" data-close="1">‹ Back</button></div><div class="card pad stack">${detail(t,false)}</div>
+   <div class="btns"><button class="btn${S.known[t.id]?"":" ghost"}" data-know="${t.id}">${S.known[t.id]?"✓ I know this trial":"Mark as known"}</button><button class="btn ghost" data-star="${t.id}">${S.star[t.id]?"★ Starred":"☆ Star"}</button></div>`;
+}
+function practice(){
+  const p=ui.practice;
+  if(p.i>=p.ids.length)return `<div class="top"><button class="back" data-endpractice="1">‹ Back</button></div><div class="card pad stack"><h2>Round finished</h2><p>You knew <b class="num">${p.yes} of ${p.ids.length}</b> trials.</p><button class="btn" data-endpractice="1">Back to the list</button></div>`;
+  const t=byId[p.ids[p.i]];
+  return `<div class="top"><button class="back" data-endpractice="1">‹ Stop</button><span class="small muted num grow" style="text-align:right">${p.i+1} / ${p.ids.length}</span></div>
+   <div class="card pad stack">${detail(t,!p.shown)}</div>${p.shown?'<div class="btns"><button class="btn" data-rate="1">I knew it</button><button class="btn ghost" data-rate="0">Not yet</button></div>':""}`;
+}
+function makeQuiz(){
+  const pool=T.filter(t=>!t.o&&!t.nc&&(t.pq||(t.x&&"ab0n".includes(t.x[4]))));
+  const pick=shuffle(pool.filter(t=>t.t===1)).slice(0,14).concat(shuffle(pool.filter(t=>t.t===2)).slice(0,6));
+  return {i:0,score:0,ans:null,wrong:[],qs:shuffle(pick).map(t=>{
+    if(t.pq)return {id:t.id,pq:1,opts:shuffle(t.pq.map((s,k)=>({text:s,ok:k===0})))};
+    const x=t.x;let opts;
+    if(/non-inferiority/.test(x[3]))opts=[{text:"Non-inferiority was shown",ok:x[4]==="0"},{text:"Non-inferiority was not shown",ok:x[4]==="n"},{text:"Superiority of "+lc(x[1])+" was shown",ok:x[4]==="a"}];
+    else opts=[{text:"Significantly better with "+lc(x[1]),ok:x[4]==="a"},{text:"No significant difference",ok:x[4]==="0"||x[4]==="n"},{text:"Significantly better with "+lc(x[2]),ok:x[4]==="b"}];
+    return {id:t.id,end:x[3].replace(/ \(non-inferiority\)/,""),opts};})};
+}
+function quizView(z,kind){
+  const total=z.qs.length;
+  if(z.i>=total){
+    const lo=kind==="q"?[17,12]:[12,8];
+    const msg=kind==="q"?(z.score>=lo[0]?"Strong. Move on to the good-to-know trials.":z.score>=lo[1]?"Solid base. Review the trials below.":"Start with the must-know trials in each topic."):(z.score>=lo[0]?"You know the numbers well enough to quote them in clinic.":z.score>=lo[1]?"Good sense of direction; sharpen the absolute numbers below.":"Reread the results of the trials below before your next clinic.");
+    return `<div class="top"><button class="back" data-go="">‹ All topics</button></div><div class="card pad stack"><h2>${kind==="q"?"Assessment":"Numbers quiz"} result</h2><div class="k num" style="font:800 56px var(--display)">${z.score}<span class="muted" style="font-size:22px">/${total}</span></div><p class="muted">${msg}</p><button class="btn" data-new="${kind}">Start again</button></div>`+
+     (z.wrong.length?`<h3 class="muted">Read these again</h3><div class="card">${[...new Set(z.wrong)].map(id=>trialRow(byId[id])).join("")}</div>`:"");
+  }
+  const q=z.qs[z.i],t=byId[q.id],done=z.ans!==null;
+  let h=`<div class="top"><button class="back" data-go="">‹ Stop</button><span class="small muted num grow" style="text-align:right">Question ${z.i+1} / ${total}</span></div><div class="stack"><h2>${esc(t.n)}</h2><p style="font-weight:600">${sub(t)}</p>
+   <p class="muted">${kind==="x"?esc(q.q):q.pq?"What did the trial show, and what follows for practice?":"Endpoint: "+esc(q.end)+". What did the trial show?"}</p>`;
+  q.opts.forEach((o,k)=>{let c="opt";if(done){if(o.ok)c+=" right";else if(+z.ans===k)c+=" wrong";}h+=`<button class="${c}" data-ans="${k}" data-kind="${kind}"${done?" disabled":""}>${esc(o.text)}</button>`;});
+  if(done){const ok=q.opts[+z.ans].ok;
+    h+=`<p style="font-weight:700;color:var(--${ok?"ok":"must"})">${ok?"Correct.":"Not correct."}</p>`+
+     (kind==="x"?`<div class="sec"><h3>For the conversation with your patient</h3><p class="bottom">${esc(q.s)}</p></div>${q.m?`<div class="sec"><h3>Methods point</h3><p>${esc(q.m)}</p></div>`:""}`:`<p class="small">${esc(t.r)}</p><p class="bottom">${esc(t.b)}</p>`)+
+     `<div class="btns"><button class="btn" data-next="${kind}">${z.i+1<total?"Next question":"See result"}</button><button class="btn ghost" data-open="${q.id}">Open trial</button></div>`;}
+  return h+"</div>";
+}
+function makeX(){
+  const pool=shuffle((window.NUMBERS||[]).filter(e=>byId[idOf(e.n)])),seen={},pick=[];
+  pool.forEach(e=>{if(pick.length<15&&!seen[e.n]){seen[e.n]=1;pick.push(e);}});
+  return {i:0,score:0,ans:null,wrong:[],qs:pick.map(e=>({id:idOf(e.n),q:e.q,s:e.s,m:e.m,opts:shuffle(e.o.map((t,k)=>({text:t,ok:k===0})))}))};
+}
+function about(){
+  const v=T.filter(t=>t.v).length;
+  return `<div class="top"><button class="back" data-go="">‹ All topics</button></div><div class="card pad stack"><h2>About CRC Trials</h2>
+  <p>A free study companion for colorectal surgery residents and fellows: the randomised trials in colon, rectal and anal cancer worth reading first, ranked must know, good to know and nice to know, with the design, the main result, the bottom line and the caveats. Colorectal liver metastases are covered by the companion app <a href="https://basgkk.github.io/hpb-trials/" target="_blank" rel="noopener">HPB Trials</a>.</p>
+  <div class="note stack" style="gap:6px"><h3>Disclaimer</h3><p>For educational purposes only. This is not medical advice and does not replace clinical judgement. Summaries are simplified and can contain errors. For patient care, use current guidelines (NCCN, ESMO, ASCRS) and the original publications.</p></div>
+  <div class="sec"><h3>How the content was made</h3><p>Summaries were drafted with AI assistance (Claude, Anthropic) from the published literature. ${v} cards marked "Numbers re-checked" had their key results compared with a published abstract or report in November 2026; all other numbers should be checked against the paper before you quote them. Tiers and bottom lines are an editorial judgement. Trials marked non-comparative are single-arm studies included because they changed practice.</p></div>
+  <div class="sec"><h3>Inspiration</h3><p>Format inspired by HPB Trials, curated by Bas Groot Koerkamp (Erasmus MC). This colorectal version is independent of it.</p></div>
+  <p class="small muted">Version of 27 November 2026, ${T.length} trials. Your progress is stored in this browser only.</p></div>`;
+}
+function reading(){
+  const R=window.REVIEWS||[];let h=`<div class="top"><button class="back" data-go="">‹ All topics</button></div><h2>Reviews and guidelines</h2>
+   <p class="muted">Read these first for the big picture, then use the trial cards for the evidence behind each recommendation. Checked November 2026.</p>`,g="";
+  R.forEach(r=>{if(r.g!==g){if(g)h+='</div>';h+=`<p class="grp">${esc(r.g)}</p><div class="card">`;g=r.g;}
+    h+=`<div class="trial" style="padding-left:16px"><div class="open"><span class="row" style="gap:8px"><a class="name" href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.n)}</a><span class="tag" style="color:${r.kind==="Review"?"var(--blue)":"var(--ok)"}">${r.kind}</span></span>
+     <span class="small muted">${esc(r.w)}</span><span class="small">${esc(r.why)}</span></div></div>`;});
+  return h+(g?'</div>':'');
+}
+function render(){
+  const r=route();let h;
+  if(ui.detail&&byId[ui.detail])h=sheet();
+  else if(ui.practice)h=practice();
+  else if(r==="quiz")h=quizView(ui.quiz||(ui.quiz=makeQuiz()),"q");
+  else if(r==="numbers")h=quizView(ui.xq||(ui.xq=makeX()),"x");
+  else if(r==="about")h=about();
+  else if(r==="reading")h=reading();
+  else if(r==="starred")h=category("starred","Starred trials",T.filter(t=>S.star[t.id]));
+  else{const c=catOf(r);h=c?category(c[1],c[2],T.filter(t=>t.c===c[1]),c[3]):home();}
+  app.innerHTML=h;
+}
+app.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if("go" in d){ui.detail=null;ui.practice=null;ui.tier=0;if(d.go!=="quiz")ui.quiz=null;if(d.go!=="numbers")ui.xq=null;go(d.go);return;}
+  if(d.open){ui.detailY=window.scrollY;ui.detail=d.open;render();window.scrollTo(0,0);return;}
+  if(d.close){ui.detail=null;render();window.scrollTo(0,ui.detailY||0);return;}
+  if(d.know){if(S.known[d.know])delete S.known[d.know];else S.known[d.know]=1;save();const y=window.scrollY;render();window.scrollTo(0,y);return;}
+  if(d.star){if(S.star[d.star])delete S.star[d.star];else S.star[d.star]=1;save();render();return;}
+  if(d.tier!==undefined){ui.tier=+d.tier;render();return;}
+  if(d.practice){let l=(d.practice==="starred"?T.filter(t=>S.star[t.id]):T.filter(t=>t.c===d.practice)).filter(t=>!t.o);
+    let todo=l.filter(t=>!S.known[t.id]);if(!todo.length)todo=l;todo.sort((a,c)=>a.t-c.t);
+    ui.practice={ids:todo.map(t=>t.id),i:0,yes:0,shown:false};render();window.scrollTo(0,0);return;}
+  if(d.reveal){ui.practice.shown=true;render();return;}
+  if(d.rate!==undefined){const p=ui.practice,id=p.ids[p.i];if(d.rate==="1"){S.known[id]=1;p.yes++;}else delete S.known[id];save();p.i++;p.shown=false;render();window.scrollTo(0,0);return;}
+  if(d.endpractice){ui.practice=null;render();return;}
+  if(d.ans!==undefined){const z=d.kind==="q"?ui.quiz:ui.xq,q=z.qs[z.i];if(z.ans!==null)return;z.ans=d.ans;if(q.opts[+d.ans].ok)z.score++;else z.wrong.push(q.id);render();return;}
+  if(d.next){const z=d.next==="q"?ui.quiz:ui.xq,k=d.next==="q"?"best":"bestX";z.i++;z.ans=null;if(z.i>=z.qs.length&&(!S[k]||z.score>S[k].s)){S[k]={s:z.score,n:z.qs.length};save();}render();window.scrollTo(0,0);return;}
+  if(d.new){if(d.new==="q")ui.quiz=null;else ui.xq=null;render();window.scrollTo(0,0);return;}
+});
+app.addEventListener("input",e=>{if(e.target.id==="q"){ui.search=e.target.value;document.getElementById("results").innerHTML=homeList();}});
+window.addEventListener("hashchange",()=>{ui.detail=null;ui.practice=null;render();});
+render();
+}
+</script>
+</body>
+</html>
